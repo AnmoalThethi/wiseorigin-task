@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K7 Interactive Study Guide: AI, Automation & Ethics</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome Free Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom styling, animations & transitions -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Horizontal accordion active transition */
+        .accordion-item {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Hide scrollbar for layout sub-menus */
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* 3D Flip Card Styles */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        
+        /* Custom dragging alignments */
+        .draggable-item:active {
+            cursor: grabbing;
+        }
+        .drop-zone-active {
+            border-color: #4f46e5 !important;
+            background-color: #f5f3ff !important;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1) !important;
+        }
+        
+        /* Confetti Canvas overlay */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+    <script>
+        // Tailwind Custom Configuration Setup
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white" id="top">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Custom Toast Notification System (replaces native alert blocks) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Sticky Header Banner featuring the LinkedIn credit -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md border-b border-slate-800 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-lg shadow-inner flex items-center justify-center">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold tracking-wider text-indigo-400 uppercase">Knowledge Element K7</span>
+                    <h1 class="text-sm sm:text-base font-bold text-white leading-tight">AI & Automation Level 4 Practitioner</h1>
+                </div>
+            </div>
+            
+            <!-- Creator Statement (Required LinkedIn Link) -->
+            <div class="flex items-center">
+                <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" rel="noopener noreferrer" 
+                   class="group flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 transition duration-200">
+                    <span class="text-slate-400">Designed & Developed by</span>
+                    <span class="font-semibold text-indigo-400 group-hover:underline">Anmoal Thethi</span>
+                    <i class="fa-brands fa-linkedin text-indigo-400 group-hover:scale-110 transition duration-200"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        
+        <!-- Breadcrumb Navigation Menu -->
+        <nav class="flex mb-6 text-slate-500 text-xs sm:text-sm overflow-x-auto pb-2 scrollbar-none border-b border-slate-200" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3 whitespace-nowrap">
+                <li class="inline-flex items-center">
+                    <a href="#top" class="inline-flex items-center text-slate-600 hover:text-indigo-600 font-semibold transition py-1">
+                        <i class="fa-solid fa-house mr-2 text-[10px] sm:text-xs"></i>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-[10px] mx-1 sm:mx-2"></i>
+                        <a href="#section-themes" id="bc-themes" class="text-slate-600 hover:text-indigo-600 font-medium transition py-1 px-1.5 rounded-md hover:bg-slate-100">
+                            Core Themes
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-[10px] mx-1 sm:mx-2"></i>
+                        <a href="#section-carousel" id="bc-carousel" class="text-slate-600 hover:text-indigo-600 font-medium transition py-1 px-1.5 rounded-md hover:bg-slate-100">
+                            Risks Carousel
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-[10px] mx-1 sm:mx-2"></i>
+                        <a href="#section-short-answer" id="bc-short-answer" class="text-slate-600 hover:text-indigo-600 font-medium transition py-1 px-1.5 rounded-md hover:bg-slate-100">
+                            Short-Answer Quiz
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-[10px] mx-1 sm:mx-2"></i>
+                        <a href="#section-mcq" id="bc-mcq" class="text-slate-600 hover:text-indigo-600 font-medium transition py-1 px-1.5 rounded-md hover:bg-slate-100">
+                            Multiple-Choice Quiz
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-[10px] mx-1 sm:mx-2"></i>
+                        <a href="#section-glossary" id="bc-glossary" class="text-slate-600 hover:text-indigo-600 font-medium transition py-1 px-1.5 rounded-md hover:bg-slate-100">
+                            Glossary Match
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-[10px] mx-1 sm:mx-2"></i>
+                        <a href="#certificate-section" id="bc-certificate" class="text-slate-600 hover:text-indigo-600 font-medium transition py-1 px-1.5 rounded-md hover:bg-slate-100">
+                            Certificate
+                        </a>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+        
+        <!-- Introduction & Aims Panel -->
+        <section class="mb-12 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full filter blur-3xl opacity-60 -mr-20 -mt-20"></div>
+            <div class="relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-4">
+                    <i class="fa-solid fa-circle-info"></i> Interactive Learning Portal
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">K7 Knowledge Element Study Guide</h2>
+                <p class="mt-2 text-slate-600 max-w-3xl text-sm sm:text-base leading-relaxed">
+                    Welcome to the ultimate learning space for the Level 4 Artificial Intelligence & Automation Practitioner apprenticeship standard. This platform is tailor-made to consolidate and reinforce your compliance and professional proficiency.
+                </p>
+                <div class="mt-2 text-xs text-slate-500 font-mono flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-pdf text-rose-500"></i> Reference material source: <span class="underline">Study Guide - Artificial Intelligence & Automation Level 4 (K7 Knowledge Element).pdf</span>
+                </div>
+
+                <!-- Core Objectives Panel -->
+                <div class="mt-6 p-4 sm:p-5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-xl shadow-md">
+                    <h3 class="font-bold text-sm sm:text-base flex items-center gap-2 text-indigo-300">
+                        <i class="fa-solid fa-bullseye text-indigo-400"></i> Aims & Learning Objectives
+                    </h3>
+                    <ul class="mt-3 space-y-2 text-xs sm:text-sm text-slate-300">
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-emerald-400 mt-1 flex-shrink-0"></i>
+                            <span><strong>Challenge Understanding:</strong> Push your current knowledge base through active recall quizzes and scenario testing.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-emerald-400 mt-1 flex-shrink-0"></i>
+                            <span><strong>Consolidate Concepts:</strong> Connect core standard requirements to real-world industrial implementation, risk profiles, and ethical design.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-emerald-400 mt-1 flex-shrink-0"></i>
+                            <span><strong>Verify Professional Knowledge:</strong> Ensure full preparation for Knowledge requirement K7 regarding AI capabilities, workforce impacts, and responsible adoptability metrics.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: Horizontal Accordion Exploring K7 Themes -->
+        <section class="mb-12" id="section-themes">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-cubes text-indigo-600"></i> Core Themes of K7 Standard
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Explore standard core structures using the dynamic cards below.</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-md flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span><strong>How to Interact:</strong> Hover or Click cards on desktop, tap on mobile to expand detailed explanations.</span>
+                </div>
+            </div>
+
+            <!-- Horizontal Accordion Wrapper -->
+            <div class="flex flex-col md:flex-row gap-4 h-auto md:h-[340px] w-full">
+                
+                <!-- Panel 1: Capabilities -->
+                <div id="h-panel-1" onclick="toggleHorizontalAccordion(1)" class="accordion-item flex-1 md:flex-[2.5] bg-white rounded-xl border border-indigo-100 p-5 flex flex-col justify-between shadow-sm cursor-pointer relative overflow-hidden group">
+                    <div class="absolute right-3 top-3 opacity-10 group-hover:opacity-20 transition duration-300 text-7xl text-indigo-600">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-rocket text-lg"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">Capabilities & Benefits</h4>
+                        </div>
+                        <div class="accordion-content mt-4 text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+                            <p class="font-medium text-slate-800">Unlocking Operational Productivity:</p>
+                            <p>An AI and Automation Practitioner deploys tools like low-code/no-code, API connectors, and cloud-hosted SaaS/PaaS environments to streamline processes. This solves real-world operational challenges like redundant, highly manual data replication.</p>
+                            <p class="text-indigo-600 font-semibold text-xs pt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-check"></i> Primary objective: Secure measurable cost and time savings.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center text-xs text-slate-400">
+                        <span>Standard Reference: K7 capabilities</span>
+                        <span class="font-semibold text-indigo-600 group-hover:translate-x-1 transition duration-200">Active <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                    </div>
+                </div>
+
+                <!-- Panel 2: Risks -->
+                <div id="h-panel-2" onclick="toggleHorizontalAccordion(2)" class="accordion-item flex-1 bg-slate-100 hover:bg-white rounded-xl border border-slate-200 hover:border-indigo-100 p-5 flex flex-col justify-between shadow-sm cursor-pointer relative overflow-hidden group">
+                    <div class="absolute right-3 top-3 opacity-10 group-hover:opacity-20 transition duration-300 text-7xl text-amber-500">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">Ethical Risks & Mitigation</h4>
+                        </div>
+                        <div class="accordion-content hidden mt-4 text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+                            <p class="font-medium text-slate-800">Identifying vulnerabilities early:</p>
+                            <p>Deployment risks include algorithmic bias, which stems from faulty dataset compilation, and security flaws across complex systems. Post-deployment dangers involve automation bias (where employees overly rely on automated outputs).</p>
+                            <p class="text-amber-600 font-semibold text-xs pt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-exclamation"></i> Risk oversight prevents severe downstream impacts.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center text-xs text-slate-400">
+                        <span>Standard Reference: K10 Bias, K23 Reliance</span>
+                        <span class="font-semibold text-indigo-600 group-hover:translate-x-1 transition duration-200">Click to expand <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                    </div>
+                </div>
+
+                <!-- Panel 3: Workforce -->
+                <div id="h-panel-3" onclick="toggleHorizontalAccordion(3)" class="accordion-item flex-1 bg-slate-100 hover:bg-white rounded-xl border border-slate-200 hover:border-indigo-100 p-5 flex flex-col justify-between shadow-sm cursor-pointer relative overflow-hidden group">
+                    <div class="absolute right-3 top-3 opacity-10 group-hover:opacity-20 transition duration-300 text-7xl text-emerald-500">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-users text-lg"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">Workforce & Human Impact</h4>
+                        </div>
+                        <div class="accordion-content hidden mt-4 text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+                            <p class="font-medium text-slate-800">Fostering constructive change:</p>
+                            <p>Standard K6 emphasizes that automation tools must prioritize the augmentation of human talent rather than outright replacement. Ethical implementation requires clear, empathic engagement with non-technical stakeholders.</p>
+                            <p class="text-emerald-600 font-semibold text-xs pt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-heart"></i> Empathy-driven consultation maximizes positive adoption.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center text-xs text-slate-400">
+                        <span>Standard Reference: K6 Augment, B1 Empathy</span>
+                        <span class="font-semibold text-indigo-600 group-hover:translate-x-1 transition duration-200">Click to expand <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                    </div>
+                </div>
+
+                <!-- Panel 4: Governance -->
+                <div id="h-panel-4" onclick="toggleHorizontalAccordion(4)" class="accordion-item flex-1 bg-slate-100 hover:bg-white rounded-xl border border-slate-200 hover:border-indigo-100 p-5 flex flex-col justify-between shadow-sm cursor-pointer relative overflow-hidden group">
+                    <div class="absolute right-3 top-3 opacity-10 group-hover:opacity-20 transition duration-300 text-7xl text-purple-500">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-shield-halved text-lg"></i>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">Governance & Compliance</h4>
+                        </div>
+                        <div class="accordion-content hidden mt-4 text-xs sm:text-sm text-slate-600 space-y-2 leading-relaxed">
+                            <p class="font-medium text-slate-800">Upholding legal & ethical alignment:</p>
+                            <p>Organizing structured Algorithmic Impact Assessments ensures that deployment doesn't introduce discriminatory practices. Practitioners must monitor systems over time against gradual performance degradation, known as model drift.</p>
+                            <p class="text-purple-600 font-semibold text-xs pt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-gavel"></i> Maintaining strict regulatory and GDPR standards.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center text-xs text-slate-400">
+                        <span>Standard Reference: Algorithmic Assessments</span>
+                        <span class="font-semibold text-indigo-600 group-hover:translate-x-1 transition duration-200">Click to expand <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Back to top anchor -->
+            <div class="flex justify-end mt-6">
+                <a href="#top" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition duration-150">
+                    <i class="fa-solid fa-arrow-up"></i> Back to the top
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Flip Card Carousel with Chevrons -->
+        <section class="mb-12" id="section-carousel">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-spin text-indigo-600"></i> Critical Risks & Workforce Impact Cards
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Flip cards inside a sliding carousel to review essential definitions.</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-md flex items-center gap-1.5 self-start">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span><strong>How to Interact:</strong> Use left/right chevrons to navigate, and click/tap a card directly to flip it.</span>
+                </div>
+            </div>
+
+            <!-- Carousel Frame Container -->
+            <div class="relative max-w-3xl mx-auto px-12 sm:px-16">
+                <!-- Left Chevron Button -->
+                <button onclick="slidePrev()" aria-label="Previous Slide" class="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900 text-white hover:bg-indigo-600 flex items-center justify-center shadow-md transition duration-200 z-10 focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                    <i class="fa-solid fa-chevron-left text-lg"></i>
+                </button>
+
+                <!-- Cards Slider (Container for centered individual flip cards) -->
+                <div class="overflow-hidden min-h-[380px] py-4">
+                    <div id="carousel-track" class="flex transition-transform duration-500 ease-in-out" style="transform: translateX(0px);">
+                        
+                        <!-- Slide 1 -->
+                        <div class="flex-shrink-0 w-full px-4">
+                            <div class="flip-card max-w-md mx-auto h-[340px] cursor-pointer" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <!-- Front -->
+                                    <div class="flip-card-front bg-gradient-to-br from-indigo-600 to-indigo-800 text-white p-6 flex flex-col justify-between shadow-lg">
+                                        <div class="flex justify-between items-start">
+                                            <span class="text-xs bg-indigo-500/50 px-2.5 py-1 rounded-full uppercase tracking-wider font-semibold">Risk Concept (Card 1 of 5)</span>
+                                            <i class="fa-solid fa-fingerprint text-lg opacity-80"></i>
+                                        </div>
+                                        <div class="text-center my-auto flex flex-col items-center">
+                                            <i class="fa-solid fa-triangle-exclamation text-5xl mb-3 text-amber-300"></i>
+                                            <h4 class="text-xl font-bold tracking-wide">Algorithmic Bias</h4>
+                                        </div>
+                                        <div class="text-xs text-center text-indigo-200 flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-hand-pointer"></i> Tap to flip & read requirement
+                                        </div>
+                                    </div>
+                                    <!-- Back -->
+                                    <div class="flip-card-back bg-slate-900 border border-slate-700 text-white p-6 flex flex-col justify-between shadow-lg overflow-y-auto scrollbar-none">
+                                        <div class="flex justify-between items-center text-xs text-indigo-400 uppercase tracking-wider font-bold">
+                                            <span>The standard requirement:</span>
+                                            <span>1 of 5</span>
+                                        </div>
+                                        <p class="text-sm sm:text-base leading-relaxed text-slate-200 text-center my-auto px-2">
+                                            "Systematic errors stemming from skewed dataset compilation or flawed deployment methodologies, resulting in unfair outcomes and unequal representative impacts."
+                                        </p>
+                                        <span class="text-xs text-slate-400 text-right font-mono">Reference standard K10</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 2 -->
+                        <div class="flex-shrink-0 w-full px-4">
+                            <div class="flip-card max-w-md mx-auto h-[340px] cursor-pointer" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <!-- Front -->
+                                    <div class="flip-card-front bg-gradient-to-br from-purple-600 to-purple-800 text-white p-6 flex flex-col justify-between shadow-lg">
+                                        <div class="flex justify-between items-start">
+                                            <span class="text-xs bg-purple-500/50 px-2.5 py-1 rounded-full uppercase tracking-wider font-semibold">Risk Concept (Card 2 of 5)</span>
+                                            <i class="fa-solid fa-brain text-lg opacity-80"></i>
+                                        </div>
+                                        <div class="text-center my-auto flex flex-col items-center">
+                                            <i class="fa-solid fa-circle-pause text-5xl mb-3 text-purple-200"></i>
+                                            <h4 class="text-xl font-bold tracking-wide">Automation Bias</h4>
+                                        </div>
+                                        <div class="text-xs text-center text-purple-200 flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-hand-pointer"></i> Tap to flip & read requirement
+                                        </div>
+                                    </div>
+                                    <!-- Back -->
+                                    <div class="flip-card-back bg-slate-900 border border-slate-700 text-white p-6 flex flex-col justify-between shadow-lg overflow-y-auto scrollbar-none">
+                                        <div class="flex justify-between items-center text-xs text-purple-400 uppercase tracking-wider font-bold">
+                                            <span>The standard requirement:</span>
+                                            <span>2 of 5</span>
+                                        </div>
+                                        <p class="text-sm sm:text-base leading-relaxed text-slate-200 text-center my-auto px-2">
+                                            "The propensity for human operators to blindly trust automated decision recommendations, ignoring contradictory data and completely bypassing critical human auditing."
+                                        </p>
+                                        <span class="text-xs text-slate-400 text-right font-mono">Reference standard K23</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 3 -->
+                        <div class="flex-shrink-0 w-full px-4">
+                            <div class="flip-card max-w-md mx-auto h-[340px] cursor-pointer" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <!-- Front -->
+                                    <div class="flip-card-front bg-gradient-to-br from-rose-600 to-rose-800 text-white p-6 flex flex-col justify-between shadow-lg">
+                                        <div class="flex justify-between items-start">
+                                            <span class="text-xs bg-rose-500/50 px-2.5 py-1 rounded-full uppercase tracking-wider font-semibold">Risk Concept (Card 3 of 5)</span>
+                                            <i class="fa-solid fa-chart-line text-lg opacity-80"></i>
+                                        </div>
+                                        <div class="text-center my-auto flex flex-col items-center">
+                                            <i class="fa-solid fa-arrow-down-up-lock text-5xl mb-3 text-rose-200"></i>
+                                            <h4 class="text-xl font-bold tracking-wide">Model Drift</h4>
+                                        </div>
+                                        <div class="text-xs text-center text-rose-200 flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-hand-pointer"></i> Tap to flip & read requirement
+                                        </div>
+                                    </div>
+                                    <!-- Back -->
+                                    <div class="flip-card-back bg-slate-900 border border-slate-700 text-white p-6 flex flex-col justify-between shadow-lg overflow-y-auto scrollbar-none">
+                                        <div class="flex justify-between items-center text-xs text-rose-400 uppercase tracking-wider font-bold">
+                                            <span>The standard requirement:</span>
+                                            <span>3 of 5</span>
+                                        </div>
+                                        <p class="text-sm sm:text-base leading-relaxed text-slate-200 text-center my-auto px-2">
+                                            "The gradual degradation of an AI model's accuracy or general performance metrics post-deployment, triggered by fluctuating real-world environmental data trends."
+                                        </p>
+                                        <span class="text-xs text-slate-400 text-right font-mono">Reference standard K7 Drift</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 4 -->
+                        <div class="flex-shrink-0 w-full px-4">
+                            <div class="flip-card max-w-md mx-auto h-[340px] cursor-pointer" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <!-- Front -->
+                                    <div class="flip-card-front bg-gradient-to-br from-emerald-600 to-emerald-800 text-white p-6 flex flex-col justify-between shadow-lg">
+                                        <div class="flex justify-between items-start">
+                                            <span class="text-xs bg-emerald-500/50 px-2.5 py-1 rounded-full uppercase tracking-wider font-semibold">Risk Concept (Card 4 of 5)</span>
+                                            <i class="fa-solid fa-user-plus text-lg opacity-80"></i>
+                                        </div>
+                                        <div class="text-center my-auto flex flex-col items-center">
+                                            <i class="fa-solid fa-handshake-angle text-5xl mb-3 text-emerald-200"></i>
+                                            <h4 class="text-xl font-bold tracking-wide">Human Augmentation</h4>
+                                        </div>
+                                        <div class="text-xs text-center text-emerald-200 flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-hand-pointer"></i> Tap to flip & read requirement
+                                        </div>
+                                    </div>
+                                    <!-- Back -->
+                                    <div class="flip-card-back bg-slate-900 border border-slate-700 text-white p-6 flex flex-col justify-between shadow-lg overflow-y-auto scrollbar-none">
+                                        <div class="flex justify-between items-center text-xs text-emerald-400 uppercase tracking-wider font-bold">
+                                            <span>The standard requirement:</span>
+                                            <span>4 of 5</span>
+                                        </div>
+                                        <p class="text-sm sm:text-base leading-relaxed text-slate-200 text-center my-auto px-2">
+                                            "Designing technical architectures that amplify human efficiency, skills, and decision capability rather than organizing full workforce substitution."
+                                        </p>
+                                        <span class="text-xs text-slate-400 text-right font-mono">Reference standard K6</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slide 5 -->
+                        <div class="flex-shrink-0 w-full px-4">
+                            <div class="flip-card max-w-md mx-auto h-[340px] cursor-pointer" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <!-- Front -->
+                                    <div class="flip-card-front bg-gradient-to-br from-sky-600 to-sky-800 text-white p-6 flex flex-col justify-between shadow-lg">
+                                        <div class="flex justify-between items-start">
+                                            <span class="text-xs bg-sky-500/50 px-2.5 py-1 rounded-full uppercase tracking-wider font-semibold">Risk Concept (Card 5 of 5)</span>
+                                            <i class="fa-solid fa-user-shield text-lg opacity-80"></i>
+                                        </div>
+                                        <div class="text-center my-auto flex flex-col items-center">
+                                            <i class="fa-solid fa-users-gear text-5xl mb-3 text-sky-200"></i>
+                                            <h4 class="text-xl font-bold tracking-wide">Human-in-the-Loop</h4>
+                                        </div>
+                                        <div class="text-xs text-center text-sky-200 flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-hand-pointer"></i> Tap to flip & read requirement
+                                        </div>
+                                    </div>
+                                    <!-- Back -->
+                                    <div class="flip-card-back bg-slate-900 border border-slate-700 text-white p-6 flex flex-col justify-between shadow-lg overflow-y-auto scrollbar-none">
+                                        <div class="flex justify-between items-center text-xs text-sky-400 uppercase tracking-wider font-bold">
+                                            <span>The standard requirement:</span>
+                                            <span>5 of 5</span>
+                                        </div>
+                                        <p class="text-sm sm:text-base leading-relaxed text-slate-200 text-center my-auto px-2">
+                                            "Integrating key stages for manual intervention, verification, and oversight inside automated operations, preventing completely autonomous decision risk."
+                                        </p>
+                                        <span class="text-xs text-slate-400 text-right font-mono">Reference standard K7 safeguards</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right Chevron Button -->
+                <button onclick="slideNext()" aria-label="Next Slide" class="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900 text-white hover:bg-indigo-600 flex items-center justify-center shadow-md transition duration-200 z-10 focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                    <i class="fa-solid fa-chevron-right text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Dots Indicator / Steps progress -->
+            <div class="flex justify-center items-center gap-2.5 mt-4">
+                <button id="dot-0" onclick="goToSlide(0)" aria-label="Slide 1" class="w-3 h-3 rounded-full bg-indigo-600 transition-all duration-300"></button>
+                <button id="dot-1" onclick="goToSlide(1)" aria-label="Slide 2" class="w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-indigo-400 transition-all duration-300"></button>
+                <button id="dot-2" onclick="goToSlide(2)" aria-label="Slide 3" class="w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-indigo-400 transition-all duration-300"></button>
+                <button id="dot-3" onclick="goToSlide(3)" aria-label="Slide 4" class="w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-indigo-400 transition-all duration-300"></button>
+                <button id="dot-4" onclick="goToSlide(4)" aria-label="Slide 5" class="w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-indigo-400 transition-all duration-300"></button>
+            </div>
+
+            <!-- Back to top anchor -->
+            <div class="flex justify-end mt-4">
+                <a href="#top" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition duration-150">
+                    <i class="fa-solid fa-arrow-up"></i> Back to the top
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Short-Answer Quiz using Vertical Accordions -->
+        <section class="mb-12" id="section-short-answer">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-keyboard text-indigo-600"></i> Part 1: Interactive Short-Answer Challenge
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Attempt each question to unlock verified assessment-key explanations.</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-md flex items-center gap-1.5 self-start">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span><strong>Requirement:</strong> Answers must be attempted first before the suggested solution is revealed.</span>
+                </div>
+            </div>
+
+            <!-- Quiz Progress bar -->
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="w-full sm:w-2/3">
+                    <div class="flex justify-between items-center text-xs font-semibold text-slate-700 mb-1.5">
+                        <span>Short-Answer Recall Progress</span>
+                        <span id="sa-progress-label">0 of 10 completed</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden">
+                        <div id="sa-progress-bar" class="bg-gradient-to-r from-indigo-500 to-indigo-600 h-full w-0 transition-all duration-500"></div>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 flex items-center gap-2">
+                    <div class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded-md bg-slate-200 inline-block"></span> Locked</div>
+                    <div class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded-md bg-indigo-500 inline-block"></span> Active</div>
+                    <div class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded-md bg-emerald-500 inline-block"></span> Completed</div>
+                </div>
+            </div>
+
+            <!-- Vertical Accordion Group for the 10 short-answer questions -->
+            <div class="space-y-4">
+                
+                <!-- Question 1 -->
+                <div id="sa-card-1" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(1)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-1" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">1</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">Define the scope of Knowledge element K7 within the Level 4 standard.</span>
+                        </div>
+                        <i id="sa-chevron-1" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <!-- Expandable Block -->
+                    <div id="sa-body-1" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft (Type below to unlock answer key)
+                        </p>
+                        <textarea id="sa-input-1" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" 
+                                  class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(1)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-1" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion to unlock key</span>
+                        </div>
+
+                        <!-- Revealed Answer Panel -->
+                        <div id="sa-reveal-1" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                K7 covers the core capabilities, benefits, and risks of automation and AI tools. It specifically emphasizes the necessity of responsible use, ethical considerations, and understanding the potential impact these technologies have on the workforce.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div id="sa-card-2" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(2)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-2" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">2</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">What are the primary objectives of an AI and Automation Practitioner regarding organizational productivity?</span>
+                        </div>
+                        <i id="sa-chevron-2" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="sa-body-2" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft
+                        </p>
+                        <textarea id="sa-input-2" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(2)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-2" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion</span>
+                        </div>
+
+                        <div id="sa-reveal-2" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                The practitioner aims to enhance productivity by streamlining processes, solving real-world challenges like manual tasks and inefficient workflows, and unlocking time and cost savings. They use digital solutions to address inefficiencies and support continuous improvement within operational teams.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div id="sa-card-3" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(3)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-3" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">3</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">Identify three specific risks associated with AI and automation models as outlined in the Knowledge requirements.</span>
+                        </div>
+                        <i id="sa-chevron-3" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="sa-body-3" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft
+                        </p>
+                        <textarea id="sa-input-3" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(3)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-3" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion</span>
+                        </div>
+
+                        <div id="sa-reveal-3" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                The standard identifies risks such as algorithmic bias (K10), overreliance and automation bias (K23), and security vulnerabilities (K18/K29). Additionally, it notes the risk of model drift, where performance degrades over time.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div id="sa-card-4" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(4)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-4" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">4</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">According to the standard (K6), what is the preferred relationship between AI systems and human work?</span>
+                        </div>
+                        <i id="sa-chevron-4" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="sa-body-4" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft
+                        </p>
+                        <textarea id="sa-input-4" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(4)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-4" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion</span>
+                        </div>
+
+                        <div id="sa-reveal-4" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                The standard emphasizes the importance of designing systems that augment human work rather than replacing it, where feasible. This approach focuses on human-AI collaboration to achieve shared outcomes while maintaining human oversight.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div id="sa-card-5" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(5)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-5" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">5</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">What role does "responsible use" play in the implementation of AI solutions?</span>
+                        </div>
+                        <i id="sa-chevron-5" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="sa-body-5" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft
+                        </p>
+                        <textarea id="sa-input-5" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(5)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-5" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion</span>
+                        </div>
+
+                        <div id="sa-reveal-5" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                Responsible use involves aligning AI adoption with organizational values, ethical principles, and workforce needs. It requires practitioners to advocate for fairness and transparency, ensuring that efficiency goals do not compromise workforce wellbeing or professional standards.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 6 -->
+                <div id="sa-card-6" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(6)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-6" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">6</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">How does algorithmic bias occur, and what is its potential impact on users?</span>
+                        </div>
+                        <i id="sa-chevron-6" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="sa-body-6" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft
+                        </p>
+                        <textarea id="sa-input-6" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(6)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-6" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion</span>
+                        </div>
+
+                        <div id="sa-reveal-6" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                Algorithmic bias arises from errors in the choice of datasets or the methodologies applied during model development. It can lead to unfair outcomes or disproportionate impacts on different user groups, necessitating the use of fairness metrics and mitigation strategies.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 7 -->
+                <div id="sa-card-7" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(7)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-7" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">7</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">What are the key legal and regulatory frameworks that practitioners must consider during AI adoption?</span>
+                        </div>
+                        <i id="sa-chevron-7" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="sa-body-7" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft
+                        </p>
+                        <textarea id="sa-input-7" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(7)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-7" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion</span>
+                        </div>
+
+                        <div id="sa-reveal-7" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                Practitioners must comply with data protection laws and GDPR, as well as legal frameworks governing employment rights and equality. They are also guided by ethical principles such as accountability and transparency to ensure legal and professional standards are met.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 8 -->
+                <div id="sa-card-8" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(8)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-8" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">8</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">How should a practitioner approach engagement with non-technical staff regarding AI-driven change?</span>
+                        </div>
+                        <i id="sa-chevron-8" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="sa-body-8" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft
+                        </p>
+                        <textarea id="sa-input-8" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(8)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-8" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion</span>
+                        </div>
+
+                        <div id="sa-reveal-8" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                Practitioners should use inclusive communication strategies to translate complex technical concepts into accessible formats. They must actively listen to the concerns of staff, understand their roles, and provide training or resources like manuals and short explainers to support adoption.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 9 -->
+                <div id="sa-card-9" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(9)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-9" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">9</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">What is the purpose of an algorithmic impact assessment in the context of workforce equality?</span>
+                        </div>
+                        <i id="sa-chevron-9" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="sa-body-9" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft
+                        </p>
+                        <textarea id="sa-input-9" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(9)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-9" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion</span>
+                        </div>
+
+                        <div id="sa-reveal-9" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                These assessments are used to identify, assess, and mitigate potential disproportionate impacts of AI systems on different workforce groups. They help evidence fairness and transparency, ensuring compliance with equality and employment laws during the adoption process.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 10 -->
+                <div id="sa-card-10" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <button onclick="toggleShortAnswerAccordion(10)" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 focus:outline-none">
+                        <div class="flex items-center gap-3">
+                            <span id="sa-num-10" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border">10</span>
+                            <span class="font-semibold text-slate-800 text-sm sm:text-base">Explain the concept of "model drift" and why it requires long-term monitoring.</span>
+                        </div>
+                        <i id="sa-chevron-10" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="sa-body-10" class="hidden border-t border-slate-100 p-5 bg-slate-50/50">
+                        <p class="text-xs text-slate-500 mb-3 font-semibold uppercase tracking-wider flex items-center gap-1">
+                            <i class="fa-solid fa-pen-clip"></i> User Answer Draft
+                        </p>
+                        <textarea id="sa-input-10" placeholder="Type your explanation here (minimum 15 characters)..." rows="3" class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"></textarea>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button onclick="submitShortAnswer(10)" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-5 rounded-lg transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-lock-open"></i> Submit & Verify Answer
+                            </button>
+                            <span id="sa-status-10" class="text-xs text-amber-600 font-medium italic"><i class="fa-solid fa-clock"></i> Awaiting completion</span>
+                        </div>
+
+                        <div id="sa-reveal-10" class="hidden mt-5 p-4 bg-emerald-50 border border-emerald-100 rounded-lg shadow-inner">
+                            <div class="flex items-center gap-2 mb-2 text-emerald-800 font-bold text-xs sm:text-sm">
+                                <i class="fa-solid fa-square-check text-emerald-600"></i> Verified Assessment Standard Solution:
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                Model drift refers to the gradual degradation of an AI model's performance or the emergence of new biases after deployment. Long-term monitoring is essential to detect these changes, maintain security, and ensure the solution continues to align with organizational needs and ethical standards.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Back to top anchor -->
+            <div class="flex justify-end mt-6">
+                <a href="#top" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition duration-150">
+                    <i class="fa-solid fa-arrow-up"></i> Back to the top
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Multiple-Choice Interactive Quiz -->
+        <section class="mb-12" id="section-mcq">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-square-poll-vertical text-indigo-600"></i> Part 2: Multiple-Choice Competency Verification
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Test your K7 understanding with instant grade feedback and active detailed rationales.</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-md flex items-center gap-1.5 self-start">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span><strong>How to Interact:</strong> Select one option, click "Check Answer" to show feedback, navigate with chevrons.</span>
+                </div>
+            </div>
+
+            <!-- Quiz Master Workspace Card -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                
+                <!-- MCQ Status Bar -->
+                <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-6 gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full" id="mcq-badge">Question 1 of 10</span>
+                        <div class="flex items-center gap-1 text-xs text-slate-500">
+                            <i class="fa-solid fa-star text-amber-500"></i> Score: <span id="mcq-score" class="font-bold text-slate-800">0</span>/10
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2" id="mcq-pagination-pills">
+                        <!-- Instantiated by JS -->
+                    </div>
+                </div>
+
+                <!-- MCQ Slide View Container -->
+                <div id="mcq-workspace">
+                    <h4 id="mcq-question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-5">
+                        <!-- Injected dynamically -->
+                    </h4>
+
+                    <!-- Hints Trigger -->
+                    <div class="mb-4">
+                        <button onclick="toggleMcqHint()" class="inline-flex items-center gap-1.5 text-xs text-indigo-600 hover:text-indigo-800 font-semibold focus:outline-none">
+                            <i class="fa-solid fa-lightbulb"></i> Need a hint? Click here to reveal
+                        </button>
+                        <div id="mcq-hint-box" class="hidden mt-2 p-3 bg-indigo-50/50 border border-indigo-100 rounded-lg text-xs sm:text-sm text-slate-600 italic">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Multiple choices option stack -->
+                    <div id="mcq-options-stack" class="space-y-3">
+                        <!-- Option items dynamically styled and injected here -->
+                    </div>
+
+                    <!-- Actions & Review Feedback -->
+                    <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <button onclick="checkMcqAnswer()" id="mcq-submit-btn" class="w-full sm:w-auto bg-slate-950 hover:bg-slate-850 text-white font-bold text-xs py-3 px-6 rounded-xl transition duration-150 flex items-center justify-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-check-double"></i> Check Answer
+                        </button>
+
+                        <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                            <button onclick="navigateMcq(-1)" id="mcq-prev-btn" class="flex-1 sm:flex-none bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3 px-5 rounded-xl transition duration-150 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrow-left"></i> Previous
+                            </button>
+                            <button onclick="navigateMcq(1)" id="mcq-next-btn" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-3 px-5 rounded-xl transition duration-150 flex items-center justify-center gap-2">
+                                Next <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Explainer Display Box -->
+                    <div id="mcq-feedback-box" class="hidden mt-6 p-4 sm:p-5 rounded-xl border transition-all duration-300">
+                        <div class="flex items-start gap-3">
+                            <div id="mcq-feedback-icon" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0">
+                                <!-- Icon dynamically injected -->
+                            </div>
+                            <div class="space-y-2">
+                                <h5 id="mcq-feedback-title" class="font-bold text-sm"></h5>
+                                <div id="mcq-feedback-desc" class="text-xs sm:text-sm leading-relaxed text-slate-600 space-y-1.5">
+                                    <!-- Markdown content -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Back to top anchor -->
+            <div class="flex justify-end mt-6">
+                <a href="#top" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition duration-150">
+                    <i class="fa-solid fa-arrow-up"></i> Back to the top
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 5: Drag-and-Drop / Click-to-Match Interactive Glossary -->
+        <section class="mb-12" id="section-glossary">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-spell-check text-indigo-600"></i> Part 3: Interactive Glossary Alignment
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Verify your command of K7 definitions with this game-like dashboard.</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-md flex items-center gap-1.5 self-start">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span><strong>How to Interact:</strong> Drag terms onto target slots, OR click a term pill then click its definition slot to match.</span>
+                </div>
+            </div>
+
+            <!-- Gameboard Frame -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                
+                <!-- Game Instructions Panel -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs sm:text-sm text-slate-600">
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 font-bold flex items-center justify-center flex-shrink-0 text-xs mt-0.5">1</div>
+                        <p><strong>Review Shuffled Terms:</strong> Look through the pool of standard key terms displayed in the draggable bank below.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 font-bold flex items-center justify-center flex-shrink-0 text-xs mt-0.5">2</div>
+                        <p><strong>Match Definitions:</strong> Drag terms and drop them inside the target boxes on the right, or tap them sequentially.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-600 font-bold flex items-center justify-center flex-shrink-0 text-xs mt-0.5">3</div>
+                        <p><strong>Review Scoring:</strong> Watch your real-time score rise. Complete all 14 matches to unlock your study completion certificate.</p>
+                    </div>
+                </div>
+
+                <!-- Match Progress Dashboard -->
+                <div class="flex flex-wrap items-center justify-between bg-slate-900 text-white rounded-xl px-5 py-4 mb-6 gap-4">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-trophy text-amber-400 text-xl"></i>
+                        <div>
+                            <span class="text-xs text-slate-400 block">Glossary Match Score</span>
+                            <span id="glossary-score" class="text-lg font-bold">0 matched of 14</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="resetGlossaryGame()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-2 px-4 rounded-lg transition border border-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-arrows-rotate"></i> Reset Game Board
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Game Board Workspace -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!-- LEFT COLUMN: Key Term Pool -->
+                    <div class="lg:col-span-5 bg-slate-50 rounded-xl p-5 border border-slate-200">
+                        <h4 class="font-bold text-slate-800 text-sm mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-slate-600"></i> Key Term Pool (Drags / Taps)
+                        </h4>
+                        <!-- Container where terms sit -->
+                        <div id="terms-bank" class="flex flex-wrap gap-2.5">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Definitions Dropzones -->
+                    <div class="lg:col-span-7 space-y-4 max-h-[500px] overflow-y-auto pr-2 shadow-inner border border-slate-100 p-2 rounded-xl" id="definitions-board">
+                        <!-- Target boxes populated dynamically via JS -->
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Back to top anchor -->
+            <div class="flex justify-end mt-6">
+                <a href="#top" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition duration-150">
+                    <i class="fa-solid fa-arrow-up"></i> Back to the top
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 6: Dashboard Summary & Certificate of Completion -->
+        <section class="mb-12" id="certificate-section">
+            <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 rounded-2xl p-6 sm:p-10 shadow-xl border border-indigo-800 text-white relative overflow-hidden">
+                <div class="absolute right-0 bottom-0 opacity-10 text-9xl text-indigo-500 pointer-events-none transform translate-y-12 translate-x-12">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                
+                <div class="relative z-10 flex flex-col lg:flex-row justify-between items-center gap-8">
+                    <div class="space-y-4 text-center lg:text-left">
+                        <h3 class="text-xl sm:text-2xl font-black tracking-tight text-indigo-300">
+                            <i class="fa-solid fa-circle-check text-indigo-400"></i> K7 Comprehensive Knowledge Progress Tracker
+                        </h3>
+                        <p class="text-slate-300 text-xs sm:text-sm max-w-xl leading-relaxed">
+                            Completing all interactive sections of this guide will automatically generate a printable certificate. Your knowledge will then be verified as meeting standard Level 4 criteria.
+                        </p>
+
+                        <!-- Progress Bar Dashboard Metrics -->
+                        <div class="grid grid-cols-3 gap-3 pt-2">
+                            <div class="bg-white/5 p-3 rounded-xl border border-white/10 text-center">
+                                <span class="text-[10px] text-indigo-300 uppercase block font-semibold mb-1">Short Answer</span>
+                                <span id="dash-sa-score" class="font-bold text-sm sm:text-lg text-emerald-400">0/10</span>
+                            </div>
+                            <div class="bg-white/5 p-3 rounded-xl border border-white/10 text-center">
+                                <span class="text-[10px] text-indigo-300 uppercase block font-semibold mb-1">MCQ Quiz</span>
+                                <span id="dash-mcq-score" class="font-bold text-sm sm:text-lg text-emerald-400">0/10</span>
+                            </div>
+                            <div class="bg-white/5 p-3 rounded-xl border border-white/10 text-center">
+                                <span class="text-[10px] text-indigo-300 uppercase block font-semibold mb-1">Glossary match</span>
+                                <span id="dash-gl-score" class="font-bold text-sm sm:text-lg text-emerald-400">0/14</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Certificate Generation Trigger Box -->
+                    <div class="bg-white/5 p-6 rounded-xl border border-white/10 text-center min-w-[260px] w-full lg:w-auto relative group">
+                        <div id="cert-locked-state" class="block space-y-3">
+                            <i class="fa-solid fa-lock text-slate-400 text-3xl"></i>
+                            <h4 class="font-semibold text-xs text-slate-300">Certificate Status</h4>
+                            <p class="text-[10px] text-slate-400">Awaiting completion of all modules</p>
+                            <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="cert-progress-filler" class="bg-indigo-500 h-full w-0 transition-all duration-300"></div>
+                            </div>
+                        </div>
+
+                        <!-- Unlocked Certificate -->
+                        <div id="cert-unlocked-state" class="hidden space-y-4">
+                            <i class="fa-solid fa-award text-amber-400 text-4xl animate-bounce"></i>
+                            <h4 class="font-bold text-base text-amber-300">K7 Knowledge Mastered!</h4>
+                            <p class="text-xs text-slate-300">Certificate unlocked for download.</p>
+                            <button onclick="window.print()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs py-2 px-4 rounded-lg transition shadow-md flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-print"></i> Print / Save PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Back to top anchor -->
+            <div class="flex justify-end mt-6">
+                <a href="#top" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition duration-150">
+                    <i class="fa-solid fa-arrow-up"></i> Back to the top
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Section with Creator Statement -->
+    <footer class="bg-slate-900 text-white py-12 mt-auto border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:text-left">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-6 border-b border-slate-800 pb-8 mb-8">
+                <div>
+                    <span class="text-xs text-indigo-400 font-bold uppercase tracking-wider block mb-1">Interactive Study Guide</span>
+                    <h4 class="text-lg font-bold">AI & Automation Level 4 (K7 Knowledge Element)</h4>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" rel="noopener noreferrer" 
+                       class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold transition duration-200">
+                        <i class="fa-brands fa-linkedin text-indigo-400 text-base"></i> Let's connect on LinkedIn
+                    </a>
+                </div>
+            </div>
+
+            <!-- Creator Credit Block -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+                <p>Designed and developed by <span class="text-indigo-400 font-bold">Anmoal Thethi</span> - <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" class="hover:underline text-indigo-300">linkedin.com/in/anmoal-singh-thethi/</a></p>
+                <p>© 2026 Level 4 Apprenticeship Standard Portal. All rights reserved. Self-Contained Offline Copy.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS Logic Core -->
+    <script>
+
+        // --------------------------------------------------------
+        // Synthesizer Audio Effects (Self-contained Web Audio API)
+        // --------------------------------------------------------
+        const AudioFX = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playClick() {
+                try {
+                    this.init();
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.frequency.setValueAtTime(200, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(10, this.ctx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.1);
+                } catch (e) {}
+            },
+            playSuccess() {
+                try {
+                    this.init();
+                    let now = this.ctx.currentTime;
+                    [261.63, 329.63, 392.00, 523.25].forEach((freq, idx) => {
+                        let osc = this.ctx.createOscillator();
+                        let gain = this.ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.05, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.3);
+
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.3);
+                    });
+                } catch (e) {}
+            },
+            playBeep(success = true) {
+                try {
+                    this.init();
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    if (success) {
+                        osc.frequency.setValueAtTime(440, this.ctx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.25);
+                        gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
+                    } else {
+                        osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(110, this.ctx.currentTime + 0.3);
+                        gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.3);
+                    }
+
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.3);
+                } catch (e) {}
+            }
+        };
+
+        // --------------------------------------------------------
+        // Toast Notification System (replaces banned alerts)
+        // --------------------------------------------------------
+        function showNotification(message, type = 'error') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-rose-600 border-rose-500";
+            let iconClass = "fa-solid fa-triangle-exclamation";
+            if (type === 'success') {
+                bgClass = "bg-emerald-600 border-emerald-500";
+                iconClass = "fa-solid fa-circle-check";
+            } else if (type === 'info') {
+                bgClass = "bg-indigo-600 border-indigo-500";
+                iconClass = "fa-solid fa-circle-info";
+            }
+
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl border text-white shadow-xl transition-all duration-300 transform translate-y-10 opacity-0 pointer-events-auto ${bgClass}`;
+            toast.innerHTML = `
+                <i class="${iconClass} text-lg"></i>
+                <span class="text-xs sm:text-sm font-semibold">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // Trigger slide in
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            }, 10);
+
+            // Fade out & clean up
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        // --------------------------------------------------------
+        // SECTION 1: Horizontal Accordion Controllers
+        // --------------------------------------------------------
+        function toggleHorizontalAccordion(activeIdx) {
+            AudioFX.playClick();
+            for (let i = 1; i <= 4; i++) {
+                let el = document.getElementById(`h-panel-${i}`);
+                let body = el.querySelector('.accordion-content');
+                if (i === activeIdx) {
+                    el.classList.remove('flex-1', 'bg-slate-100', 'border-slate-200');
+                    el.classList.add('flex-[2.5]', 'bg-white', 'border-indigo-100');
+                    body.classList.remove('hidden');
+                } else {
+                    el.classList.remove('flex-[2.5]', 'bg-white', 'border-indigo-100');
+                    el.classList.add('flex-1', 'bg-slate-100', 'border-slate-200');
+                    body.classList.add('hidden');
+                }
+            }
+        }
+
+        // --------------------------------------------------------
+        // --------------------------------------------------------
+        // SECTION 2: Carousel of Flip Cards
+        // --------------------------------------------------------
+        let currentSlide = 0;
+        const totalSlides = 5;
+
+        function updateCarouselPosition() {
+            const track = document.getElementById('carousel-track');
+            // Since there is no gap on the track, multiplying by exactly 100% aligns cards perfectly.
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            // Update indicator dots
+            for (let i = 0; i < totalSlides; i++) {
+                let dot = document.getElementById(`dot-${i}`);
+                if (i === currentSlide) {
+                    dot.classList.add('w-3', 'h-3', 'bg-indigo-600');
+                    dot.classList.remove('w-2.5', 'h-2.5', 'bg-slate-300');
+                } else {
+                    dot.classList.remove('w-3', 'h-3', 'bg-indigo-600');
+                    dot.classList.add('w-2.5', 'h-2.5', 'bg-slate-300');
+                }
+            }
+        }
+
+        function slideNext() {
+            AudioFX.playClick();
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarouselPosition();
+        }
+
+        function slidePrev() {
+            AudioFX.playClick();
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateCarouselPosition();
+        }
+
+        function goToSlide(idx) {
+            AudioFX.playClick();
+            currentSlide = idx;
+            updateCarouselPosition();
+        }
+
+        // --------------------------------------------------------
+        // --------------------------------------------------------
+        // SECTION 3: Short Answer Accordions & Checking
+        // --------------------------------------------------------
+        const saCompleted = new Set();
+
+        function toggleShortAnswerAccordion(idx) {
+            AudioFX.playClick();
+            let body = document.getElementById(`sa-body-${idx}`);
+            let chevron = document.getElementById(`sa-chevron-${idx}`);
+            
+            if (body.classList.contains('hidden')) {
+                body.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+            } else {
+                body.classList.add('hidden');
+                chevron.classList.remove('rotate-180');
+            }
+        }
+
+        function submitShortAnswer(idx) {
+            let input = document.getElementById(`sa-input-${idx}`).value.trim();
+            if (input.length < 15) {
+                showNotification("Please draft an explanation of at least 15 characters to unlock the professional answer key.", "error");
+                return;
+            }
+
+            AudioFX.playSuccess();
+            saCompleted.add(idx);
+            
+            // Show revealed standard answer key
+            document.getElementById(`sa-reveal-${idx}`).classList.remove('hidden');
+            
+            // Style question check indicator
+            let numCircle = document.getElementById(`sa-num-${idx}`);
+            numCircle.classList.remove('bg-slate-100', 'text-slate-700');
+            numCircle.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500');
+            numCircle.innerHTML = '<i class="fa-solid fa-check"></i>';
+
+            // Change card border to success emerald green
+            document.getElementById(`sa-card-${idx}`).classList.add('border-emerald-300');
+
+            // Update status text
+            document.getElementById(`sa-status-${idx}`).className = "text-xs text-emerald-600 font-bold flex items-center gap-1";
+            document.getElementById(`sa-status-${idx}`).innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> Assessment Key Unlocked';
+
+            updateStudyGuideOverallProgress();
+            showNotification(`Question ${idx} verified successfully!`, "success");
+        }
+
+        // --------------------------------------------------------
+        // --------------------------------------------------------
+        // SECTION 4: Multiple-Choice Quiz Dataset & Controller
+        // --------------------------------------------------------
+        const mcqQuestions = [
+            {
+                q: "What is the broad purpose and primary benefit of implementing automation and AI tools in a business environment?",
+                options: [
+                    { key: "A", text: "To entirely replace the non-technical workforce with digital solutions." },
+                    { key: "B", text: "To generate new manual tasks that keep staff occupied during quiet periods." },
+                    { key: "C", text: "To enhance productivity, streamline processes, and unlock time and cost savings." },
+                    { key: "D", text: "To eliminate the need for organizational data protection policies." }
+                ],
+                correct: "C",
+                hint: "Think about what businesses are trying to achieve when they complain about slow, duplicated, or highly manual workflows.",
+                rationale: {
+                    correct: "The fundamental capability and broad purpose of these tools is to solve real-world challenges (like unintegrated tools or manual data entry) to unlock time and cost savings, and improve efficiency.",
+                    incorrect: "A is incorrect because AI should be designed to augment, not replace, human work where feasible. B is incorrect as the goal is to remove manual inefficiencies, not create them. D is incorrect because data protection (like GDPR) remains a critical legal and regulatory requirement regardless of automation."
+                }
+            },
+            {
+                q: "When considering the ethical risks of AI tools, which of the following accurately describes \"algorithmic bias\"?",
+                options: [
+                    { key: "A", text: "It is an unavoidable feature that improves the processing speed of the system." },
+                    { key: "B", text: "It can be introduced by the choice of dataset and methodologies applied, leading to unfair outcomes." },
+                    { key: "C", text: "It is a cybersecurity vulnerability caused exclusively by external hackers." },
+                    { key: "D", text: "It is a governance framework used to guarantee fairness in AI decision-making." }
+                ],
+                correct: "B",
+                hint: "Consider what happens if an AI model is taught to make decisions using data that is historically prejudiced or incomplete.",
+                rationale: {
+                    correct: "Algorithmic bias is a source of error that occurs when skewed datasets or flawed methodologies are used to train AI, resulting in disproportionate or unfair impacts on users or the workforce.",
+                    incorrect: "A is incorrect because bias is a risk to be mitigated using fairness metrics, not a beneficial feature. C is incorrect because bias stems from design and data flaws, not just external security threats. D is incorrect because bias is the problem that governance frameworks are trying to prevent, not the framework itself."
+                }
+            },
+            {
+                q: "According to responsible use guidelines, how should AI and automation systems ideally interact with the human workforce?",
+                options: [
+                    { key: "A", text: "They should be designed to augment rather than replace human work, where feasible." },
+                    { key: "B", text: "They should operate with complete autonomy, removing the need for human oversight." },
+                    { key: "C", text: "They should be restricted to administrative tasks to avoid impacting technical teams." },
+                    { key: "D", text: "They should replace human decision-making to guarantee unbiased outcomes." }
+                ],
+                correct: "A",
+                hint: "Think of digital tools as a \"co-pilot\" for an employee rather than a substitute.",
+                rationale: {
+                    correct: "A foundational knowledge requirement (K6) dictates that practitioners must understand the importance of designing systems that augment (assist and enhance) human work rather than replace it.",
+                    incorrect: "B is incorrect because human-in-the-loop safeguards and continuous oversight are required for safe AI use. C is incorrect because AI capabilities extend to complex workflows and data analysis, not just admin. D is incorrect because AI is not inherently unbiased; it requires human oversight to mitigate errors."
+                }
+            },
+            {
+                q: "Which of the following is a recognized post-deployment risk that occurs when the workforce trusts an AI system too much?",
+                options: [
+                    { key: "A", text: "Algorithmic explainability." },
+                    { key: "B", text: "Model drift." },
+                    { key: "C", text: "Automation bias (overreliance)." },
+                    { key: "D", text: "Data extraction." }
+                ],
+                correct: "C",
+                hint: "What happens when employees get so used to a machine being right that they stop double-checking its work for mistakes?",
+                rationale: {
+                    correct: "Automation bias is a specific risk where users become overly reliant on a digital tool, trusting its outputs without applying critical thinking or human oversight.",
+                    indigo: "A is incorrect because explainability is a positive governance requirement, not a risk. B is incorrect because while model drift is a risk, it refers to the AI's accuracy degrading over time due to changing data, not the workforce's psychological trust in it. D is incorrect as data extraction is a technical capability, not an overreliance issue."
+                }
+            },
+            {
+                q: "When a new AI automation tool is introduced that impacts the workforce, what is a crucial behavioral requirement for the practitioner leading the change?",
+                options: [
+                    { key: "A", text: "Keeping the implementation details secret until launch to prevent panic." },
+                    { key: "B", text: "Enforcing immediate adoption without consultation to maximize rapid cost savings." },
+                    { key: "C", text: "Demonstrating empathy by actively considering the perspectives and concerns of impacted staff." },
+                    { key: "D", text: "Ensuring only technical staff are trained on the new system." }
+                ],
+                correct: "C",
+                hint: "Digital transformation is as much about managing human emotions and workplace culture as it is about installing software.",
+                rationale: {
+                    correct: "Practitioners must demonstrate empathy (B1) and engage constructively with non-technical staff to understand their concerns when AI solutions are proposed.",
+                    incorrect: "A and B are incorrect because they violate the principles of transparent change management and collaborative engagement. D is incorrect because training and accessible communication must be provided to diverse, non-technical users as well."
+                }
+            },
+            {
+                q: "To ensure the responsible and ethical use of an AI tool, which of the following practices should an organization implement?",
+                options: [
+                    { key: "A", text: "Relying entirely on the software vendor's verbal guarantees of fairness." },
+                    { key: "B", text: "Bypassing data protection laws if the project is strictly internal." },
+                    { key: "C", text: "Documenting model decision-making and conducting structured risk assessments." },
+                    { key: "D", text: "Deploying the tool rapidly before completing feasibility testing." }
+                ],
+                correct: "C",
+                hint: "If an auditor asked why an AI tool rejected a candidate's application, what internal processes would you need to have in place to answer them?",
+                rationale: {
+                    correct: "Responsible use requires strict assurance activities, including documenting how models make decisions, conducting risk/algorithmic impact assessments, and aligning with governance frameworks.",
+                    incorrect: "A is incorrect because internal accountability and auditing are required. B is incorrect because compliance with legal frameworks (like GDPR) is non-negotiable. D is incorrect because assessing viability through testing and feasibility analysis must occur before scaling."
+                }
+            },
+            {
+                q: "Why do AI and automation systems require long-term monitoring after they have been successfully deployed?",
+                options: [
+                    { key: "A", text: "To ensure the system eventually replaces the need for a human manager." },
+                    { key: "B", text: "To detect and mitigate risks such as model drift, emerging bias, and degraded performance." },
+                    { key: "C", text: "To prevent the workforce from upskilling." },
+                    { key: "D", text: "To ensure the system consumes more cloud storage over time." }
+                ],
+                correct: "B",
+                hint: "Just because a digital tool works perfectly on day one doesn't mean it will understand new, changing data a year later.",
+                rationale: {
+                    correct: "Even successful AI systems can degrade. Practitioners must monitor them long-term to catch \"model drift\" (where the model becomes less accurate as real-world data changes), new security vulnerabilities, or emerging biases.",
+                    incorrect: "A is incorrect due to the continuous need for human-in-the-loop safeguards. C is incorrect because upskilling the workforce is actually an expected part of automation strategy. D is incorrect because optimizing efficiency (not increasing storage arbitrarily) is the goal."
+                }
+            },
+            {
+                q: "According to the duties of an AI Practitioner, how should the drive for cost savings be handled?",
+                options: [
+                    { key: "A", text: "Cost savings must be prioritized above all other concerns to ensure the business survives." },
+                    { key: "B", text: "Cost savings should only be pursued if the automation tool requires zero human oversight." },
+                    { key: "C", text: "Practitioners must balance the pursuit of efficiency with fairness, transparency, and a commitment to supporting workforce wellbeing." },
+                    { key: "D", text: "Automation should only be used to create longer working hours for staff." }
+                ],
+                correct: "C",
+                hint: "Implementing technology successfully requires a balancing act between the organization's financial goals and the human needs of its employees.",
+                rationale: {
+                    correct: "Duty 1 explicitly states that practitioners must balance the pursuit of efficiency and cost savings with fairness, transparency, and workforce wellbeing.",
+                    incorrect: "A is incorrect because it ignores the ethical obligation to the workforce's wellbeing. B is incorrect because human oversight is a fundamental requirement. D is incorrect because the goal of automation is to unlock time savings, not increase working hours."
+                }
+            },
+            {
+                q: "When simplifying processes and designing workflows, what capability is heavily utilized by AI and Automation Practitioners?",
+                options: [
+                    { key: "A", text: "Building bespoke physical servers from scratch." },
+                    { key: "B", text: "Using APIs, connectors, and low- or no-code tools to integrate systems." },
+                    { key: "C", text: "Forcing users to manually copy and paste data between unconnected platforms." },
+                    { key: "D", text: "Developing entire new programming languages." }
+                ],
+                correct: "B",
+                hint: "How do modern digital professionals connect a customer database to an AI chatbot without writing thousands of lines of code?",
+                rationale: {
+                    correct: "Practitioners use integration methods like APIs, connectors, and low/no-code platforms (like cloud SaaS/PaaS) to seamlessly connect tools and solve real-world inefficiencies.",
+                    incorrect: "A and D are incorrect because the occupation focuses on configuring existing, accessible platforms rather than deep, foundational hardware/software engineering. C is incorrect because manual data entry is exactly the type of inefficiency the practitioner aims to eliminate."
+                }
+            },
+            {
+                q: "What is the primary benefit of maintaining \"human-in-the-loop\" safeguards in automated workflows?",
+                options: [
+                    { key: "A", text: "It slows down the system to make it look like humans are working harder." },
+                    { key: "B", text: "It ensures that algorithmic models do not operate entirely autonomously, allowing for shared outcomes and feedback loops." },
+                    { key: "C", text: "It completely eliminates the possibility of data breaches." },
+                    { key: "D", text: "It removes the need for documenting decision-making." }
+                ],
+                correct: "B",
+                hint: "Think about why a pilot is still in the cockpit even when the airplane is on autopilot.",
+                rationale: {
+                    correct: "Human-in-the-loop safeguards ensure human oversight and collaboration. This allows humans to provide feedback, evaluate outputs, and intervene if the AI makes an error, ensuring continuous improvement.",
+                    incorrect: "A is incorrect because the goal is not to artificially slow down work, but to ensure accuracy and safety. C is incorrect because while it helps with safety, humans can still cause or fail to prevent data breaches; cyber security requires broader strategies. D is incorrect because documenting decision-making is still a required governance activity."
+                }
+            }
+        ];
+
+        let mcqCurrentIdx = 0;
+        let mcqScore = 0;
+        const mcqAnswers = Array(10).fill(null); // stores user selections
+        const mcqChecked = Array(10).fill(false); // stores if answer was checked
+
+        // --------------------------------------------------------
+        // --------------------------------------------------------
+        function initMcqPagination() {
+            let container = document.getElementById('mcq-pagination-pills');
+            container.innerHTML = '';
+            for (let i = 0; i < mcqQuestions.length; i++) {
+                let pill = document.createElement('button');
+                pill.className = `w-7 h-7 text-xs rounded-full font-bold flex items-center justify-center transition duration-150 border ${getMcqPillClass(i)}`;
+                pill.textContent = i + 1;
+                pill.onclick = () => { AudioFX.playClick(); mcqCurrentIdx = i; renderMcqQuestion(); };
+                container.appendChild(pill);
+            }
+        }
+
+        function getMcqPillClass(idx) {
+            if (idx === mcqCurrentIdx) {
+                return 'bg-indigo-600 text-white border-indigo-600 shadow-sm';
+            }
+            if (mcqChecked[idx]) {
+                return mcqAnswers[idx] === mcqQuestions[idx].correct 
+                    ? 'bg-emerald-500 text-white border-emerald-500' 
+                    : 'bg-rose-500 text-white border-rose-500';
+            }
+            if (mcqAnswers[idx] !== null) {
+                return 'bg-slate-300 text-slate-800 border-slate-300';
+            }
+            return 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+        }
+
+        function renderMcqQuestion() {
+            const data = mcqQuestions[mcqCurrentIdx];
+            document.getElementById('mcq-badge').textContent = `Question ${mcqCurrentIdx + 1} of 10`;
+            document.getElementById('mcq-question-text').textContent = data.q;
+            document.getElementById('mcq-hint-box').textContent = data.hint;
+            document.getElementById('mcq-hint-box').classList.add('hidden'); // collapse on load
+
+            // Options list
+            let list = document.getElementById('mcq-options-stack');
+            list.innerHTML = '';
+
+            data.options.forEach(opt => {
+                let div = document.createElement('button');
+                div.className = `w-full text-left p-4 rounded-xl border text-sm transition duration-150 flex items-start gap-3 focus:outline-none ${getMcqOptionClass(opt.key)}`;
+                div.onclick = () => selectMcqOption(opt.key);
+                if (mcqChecked[mcqCurrentIdx]) div.disabled = true; // lock check state
+
+                div.innerHTML = `
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 border transition duration-150 ${getMcqOptionCircleClass(opt.key)}">
+                        ${opt.key}
+                    </span>
+                    <span class="font-medium flex-grow">${opt.text}</span>
+                `;
+                list.appendChild(div);
+            });
+
+            // Action button updates
+            let submitBtn = document.getElementById('mcq-submit-btn');
+            if (mcqChecked[mcqCurrentIdx]) {
+                submitBtn.disabled = true;
+                submitBtn.className = "w-full sm:w-auto bg-slate-300 text-slate-500 cursor-not-allowed font-bold text-xs py-3 px-6 rounded-xl flex items-center justify-center gap-2";
+                renderMcqFeedbackBox();
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.className = "w-full sm:w-auto bg-slate-950 hover:bg-slate-850 text-white font-bold text-xs py-3 px-6 rounded-xl transition duration-150 flex items-center justify-center gap-2 shadow-sm";
+                document.getElementById('mcq-feedback-box').classList.add('hidden');
+            }
+
+            // Pagination disabled keys
+            document.getElementById('mcq-prev-btn').disabled = mcqCurrentIdx === 0;
+            document.getElementById('mcq-next-btn').disabled = mcqCurrentIdx === mcqQuestions.length - 1;
+
+            // Update page dots
+            initMcqPagination();
+        }
+
+        function getMcqOptionClass(key) {
+            const userSelection = mcqAnswers[mcqCurrentIdx];
+            const correctKey = mcqQuestions[mcqCurrentIdx].correct;
+            const isChecked = mcqChecked[mcqCurrentIdx];
+
+            if (isChecked) {
+                if (key === correctKey) return 'bg-emerald-50 border-emerald-300 text-emerald-900 shadow-sm';
+                if (key === userSelection && userSelection !== correctKey) return 'bg-rose-50 border-rose-300 text-rose-900 shadow-sm';
+                return 'bg-slate-50 border-slate-100 text-slate-400 opacity-60';
+            }
+
+            if (key === userSelection) {
+                return 'bg-indigo-50/50 border-indigo-400 text-indigo-900 ring-2 ring-indigo-500/20';
+            }
+
+            return 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300';
+        }
+
+        function getMcqOptionCircleClass(key) {
+            const userSelection = mcqAnswers[mcqCurrentIdx];
+            const correctKey = mcqQuestions[mcqCurrentIdx].correct;
+            const isChecked = mcqChecked[mcqCurrentIdx];
+
+            if (isChecked) {
+                if (key === correctKey) return 'bg-emerald-500 text-white border-emerald-500';
+                if (key === userSelection && userSelection !== correctKey) return 'bg-rose-500 text-white border-rose-500';
+                return 'bg-slate-100 text-slate-400 border-slate-200';
+            }
+
+            if (key === userSelection) {
+                return 'bg-indigo-600 text-white border-indigo-600';
+            }
+
+            return 'bg-slate-50 text-slate-500 border-slate-200';
+        }
+
+        function selectMcqOption(key) {
+            if (mcqChecked[mcqCurrentIdx]) return;
+            AudioFX.playClick();
+            mcqAnswers[mcqCurrentIdx] = key;
+            renderMcqQuestion();
+        }
+
+        function toggleMcqHint() {
+            AudioFX.playClick();
+            let box = document.getElementById('mcq-hint-box');
+            box.classList.toggle('hidden');
+        }
+
+        function checkMcqAnswer() {
+            const userSelection = mcqAnswers[mcqCurrentIdx];
+            if (userSelection === null) {
+                showNotification("Please select one option before verifying your answer.", "error");
+                return;
+            }
+
+            const correctKey = mcqQuestions[mcqCurrentIdx].correct;
+            mcqChecked[mcqCurrentIdx] = true;
+
+            if (userSelection === correctKey) {
+                AudioFX.playBeep(true);
+                mcqScore++;
+                showNotification("Correct answer!", "success");
+            } else {
+                AudioFX.playBeep(false);
+                showNotification(`Incorrect! The correct option is ${correctKey}.`, "error");
+            }
+
+            document.getElementById('mcq-score').textContent = mcqScore;
+            renderMcqQuestion();
+            updateStudyGuideOverallProgress();
+        }
+
+        function navigateMcq(direction) {
+            AudioFX.playClick();
+            mcqCurrentIdx += direction;
+            if (mcqCurrentIdx < 0) mcqCurrentIdx = 0;
+            if (mcqCurrentIdx >= mcqQuestions.length) mcqCurrentIdx = mcqQuestions.length - 1;
+            renderMcqQuestion();
+        }
+
+        function renderMcqFeedbackBox() {
+            const box = document.getElementById('mcq-feedback-box');
+            const icon = document.getElementById('mcq-feedback-icon');
+            const title = document.getElementById('mcq-feedback-title');
+            const desc = document.getElementById('mcq-feedback-desc');
+
+            const data = mcqQuestions[mcqCurrentIdx];
+            const userSelection = mcqAnswers[mcqCurrentIdx];
+            const isCorrect = userSelection === data.correct;
+
+            box.classList.remove('hidden');
+
+            if (isCorrect) {
+                box.className = "mt-6 p-4 sm:p-5 rounded-xl border bg-emerald-50 border-emerald-100 text-emerald-950";
+                icon.className = "w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center flex-shrink-0 text-sm";
+                icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                title.textContent = "Correct Answer! Exemplary Command of Concept.";
+            } else {
+                box.className = "mt-6 p-4 sm:p-5 rounded-xl border bg-rose-50 border-rose-100 text-rose-950";
+                icon.className = "w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center flex-shrink-0 text-sm";
+                icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                title.textContent = `Incorrect. The correct answer was ${data.correct}.`;
+            }
+
+            desc.innerHTML = `
+                <p><strong>Rationale:</strong> ${data.rationale.correct}</p>
+                <p class="mt-2 text-xs opacity-80"><strong>Why other options are incorrect:</strong> ${data.rationale.incorrect}</p>
+            `;
+        }
+
+        // --------------------------------------------------------
+        // --------------------------------------------------------
+        // SECTION 5: Drag and Drop Glossary Alignment Game
+        // --------------------------------------------------------
+        const glossaryData = [
+            { id: "g1", term: "Algorithmic Bias", def: "Systematic errors in a computer system that generate unfair outcomes, often stemming from the datasets or methodologies used in AI development." },
+            { id: "g2", term: "Algorithmic Impact Assessment", def: "A structured process used to identify and mitigate the potential social, ethical, and legal impacts of an AI system, particularly regarding equality." },
+            { id: "g3", term: "Augmentation", def: "The design of AI and automation systems to enhance or support human work and decision-making rather than completely replacing human roles." },
+            { id: "g4", term: "Automation Bias", def: "The propensity for humans to favor suggestions from automated decision-making systems and ignore contradictory information made without automation." },
+            { id: "g5", term: "Change Management", def: "The application of principles and strategies to support individuals and teams through organizational transitions, such as the adoption of new AI tools." },
+            { id: "g6", term: "Data Protection/GDPR", def: "Legal frameworks (such as the General Data Protection Regulation) that govern how personal data must be processed, secured, and protected." },
+            { id: "g7", term: "Explainability", def: "The degree to which the internal mechanics of an AI or machine learning model can be explained in human terms to ensure transparency." },
+            { id: "g8", term: "Human-in-the-loop", def: "A safeguard principle where human oversight is integrated into the AI process, allowing for human intervention or verification of automated outputs." },
+            { id: "g9", term: "Low-code / No-code", def: "Software development platforms that allow users to create applications or automations through graphical user interfaces instead of traditional coding." },
+            { id: "g10", term: "Model Drift", def: "The phenomenon where the accuracy or performance of a deployed AI model declines over time due to changes in environmental data or user behavior." },
+            { id: "g11", term: "Responsible AI Adoption", def: "The process of implementing AI solutions in a way that aligns with organizational values, legal requirements, and ethical standards like fairness and accountability." },
+            { id: "g12", term: "SaaS / PaaS", def: "Software as a Service (SaaS) and Platform as a Service (PaaS); cloud-based delivery models for digital tools and development environments." },
+            { id: "g13", term: "Stakeholder", def: "Any individual or group (internal or external) who is impacted by or has an interest in the implementation of an AI or automation project." },
+            { id: "g14", term: "UCD / UX", def: "User-Centered Design and User Experience; design philosophies that prioritize the needs, preferences, and limitations of the end-user." }
+        ];
+
+        let selectedTermId = null; // tracking touch/click matches
+        let glossaryMatches = {}; // termId -> matched status mapping state
+
+        // Fisher-Yates shuffle helper
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // --------------------------------------------------------
+        // --------------------------------------------------------
+        function initGlossaryGame() {
+            const bank = document.getElementById('terms-bank');
+            const board = document.getElementById('definitions-board');
+
+            bank.innerHTML = '';
+            board.innerHTML = '';
+            selectedTermId = null;
+
+            // Render Shuffled Terms in draggable bank
+            const shuffledTerms = shuffle([...glossaryData]);
+            shuffledTerms.forEach(item => {
+                // Skip if already successfully matched
+                if (glossaryMatches[item.id]) return;
+
+                let termCard = document.createElement('div');
+                termCard.id = `term-${item.id}`;
+                termCard.draggable = true;
+                termCard.className = "draggable-item bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-800 hover:text-indigo-900 px-3.5 py-2 rounded-lg text-xs font-semibold shadow-sm transition duration-150 cursor-grab select-none flex items-center gap-1.5 focus:ring-2 focus:ring-indigo-300 focus:outline-none";
+                termCard.innerHTML = `<i class="fa-solid fa-grip-vertical text-slate-400"></i> ${item.term}`;
+                
+                // Drag Events
+                termCard.addEventListener('dragstart', (e) => {
+                    AudioFX.playClick();
+                    e.dataTransfer.setData("text/plain", item.id);
+                    termCard.classList.add('opacity-40');
+                });
+
+                termCard.addEventListener('dragend', () => {
+                    termCard.classList.remove('opacity-40');
+                });
+
+                // sequential click matching (Mobile & accessibility alternative fallback)
+                termCard.onclick = () => {
+                    AudioFX.playClick();
+                    selectGlossaryTerm(item.id);
+                };
+
+                bank.appendChild(termCard);
+            });
+
+            // If bank has no items, show complete message
+            if (bank.children.length === 0) {
+                bank.innerHTML = '<div class="text-xs text-emerald-600 font-bold p-3 text-center w-full"><i class="fa-solid fa-circle-check"></i> Great job! All terms matched successfully!</div>';
+            }
+
+            // Render Shuffled Definitions on board
+            const shuffledDefs = shuffle([...glossaryData]);
+            shuffledDefs.forEach(item => {
+                let slot = document.createElement('div');
+                slot.id = `def-slot-${item.id}`;
+                slot.className = "p-4 bg-white border border-slate-200 rounded-xl transition duration-150 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm min-h-[80px]";
+
+                const isMatched = !!glossaryMatches[item.id];
+
+                let targetArea = document.createElement('div');
+                targetArea.id = `target-${item.id}`;
+                targetArea.className = `w-full sm:w-[200px] flex-shrink-0 text-center py-2 px-3 border border-dashed rounded-lg text-xs font-bold min-h-[38px] flex items-center justify-center transition ${
+                    isMatched 
+                        ? 'bg-emerald-500 text-white border-emerald-500' 
+                        : 'bg-slate-50 text-slate-400 border-slate-300 hover:border-indigo-400 cursor-pointer'
+                }`;
+
+                if (isMatched) {
+                    targetArea.innerHTML = `<i class="fa-solid fa-circle-check text-white mr-1.5"></i> ${item.term}`;
+                } else {
+                    targetArea.innerHTML = `<i class="fa-solid fa-arrow-right-to-bracket mr-1.5 opacity-50"></i> Place Term Here`;
+                }
+
+                // Drag Target listeners
+                if (!isMatched) {
+                    slot.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        slot.classList.add('drop-zone-active');
+                    });
+
+                    slot.addEventListener('dragleave', () => {
+                        slot.classList.remove('drop-zone-active');
+                    });
+
+                    slot.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        slot.classList.remove('drop-zone-active');
+                        const droppedTermId = e.dataTransfer.getData("text/plain");
+                        handleGlossaryMatch(droppedTermId, item.id);
+                    });
+
+                    // Sequential tap matching receiver
+                    slot.onclick = () => {
+                        if (selectedTermId) {
+                            handleGlossaryMatch(selectedTermId, item.id);
+                        }
+                    };
+                }
+
+                let textBlock = document.createElement('div');
+                textBlock.className = "flex-grow text-slate-600 text-xs sm:text-sm leading-relaxed";
+                textBlock.innerHTML = item.def;
+
+                slot.appendChild(textBlock);
+                slot.appendChild(targetArea);
+                board.appendChild(slot);
+            });
+
+            const scoreCount = Object.keys(glossaryMatches).length;
+            document.getElementById('glossary-score').textContent = `${scoreCount} matched of 14`;
+
+            updateStudyGuideOverallProgress();
+        }
+
+        function selectGlossaryTerm(termId) {
+            if (selectedTermId) {
+                let el = document.getElementById(`term-${selectedTermId}`);
+                if (el) el.className = el.className.replace(' bg-indigo-600 text-white border-indigo-600', ' bg-white text-slate-800 border-slate-200');
+            }
+
+            if (selectedTermId === termId) {
+                selectedTermId = null; // deselect
+                return;
+            }
+
+            selectedTermId = termId;
+            let el = document.getElementById(`term-${termId}`);
+            if (el) {
+                el.className = el.className.replace('bg-white hover:bg-indigo-50 border border-slate-200', 'bg-indigo-600 text-white border-indigo-600');
+            }
+        }
+
+        function handleGlossaryMatch(termId, targetId) {
+            if (termId === targetId) {
+                AudioFX.playBeep(true);
+                glossaryMatches[termId] = true;
+                selectedTermId = null;
+                initGlossaryGame(); // Redraw UI
+                showNotification("Matching definition aligned!", "success");
+            } else {
+                AudioFX.playBeep(false);
+                let slot = document.getElementById(`def-slot-${targetId}`);
+                slot.classList.add('border-rose-400', 'bg-rose-50/50');
+                showNotification("Incorrect match! Try again.", "error");
+                setTimeout(() => {
+                    slot.classList.remove('border-rose-400', 'bg-rose-50/50');
+                }, 800);
+            }
+        }
+
+        function resetGlossaryGame() {
+            AudioFX.playClick();
+            glossaryMatches = {};
+            initGlossaryGame();
+            showNotification("Glossary gameboard reset.", "info");
+        }
+
+        // --------------------------------------------------------
+        // --------------------------------------------------------
+        // SECTION 6: Overall Study Guide Progress Tracker
+        // --------------------------------------------------------
+        function updateStudyGuideOverallProgress() {
+            const shortAnswerDone = saCompleted.size;
+            const mcqDone = mcqChecked.filter(b => b === true).length;
+            const glossaryDone = Object.keys(glossaryMatches).length;
+
+            // Updates progress indicators
+            document.getElementById('sa-progress-label').textContent = `${shortAnswerDone} of 10 completed`;
+            document.getElementById('sa-progress-bar').style.width = `${shortAnswerDone * 10}%`;
+
+            // Updates progress board scores
+            document.getElementById('dash-sa-score').textContent = `${shortAnswerDone}/10`;
+            document.getElementById('dash-mcq-score').textContent = `${mcqDone}/10`;
+            document.getElementById('dash-gl-score').textContent = `${glossaryDone}/14`;
+
+            // Calculate overall percentage
+            const totalTasks = 10 + 10 + 14; // 34 total interactive tasks
+            const currentDone = shortAnswerDone + mcqDone + glossaryDone;
+            const overallPct = Math.round((currentDone / totalTasks) * 100);
+
+            let progressFiller = document.getElementById('cert-progress-filler');
+            if (progressFiller) {
+                progressFiller.style.width = `${overallPct}%`;
+            }
+
+            if (currentDone === totalTasks) {
+                document.getElementById('cert-locked-state').classList.add('hidden');
+                document.getElementById('cert-unlocked-state').classList.remove('hidden');
+                triggerConfetti();
+            } else {
+                document.getElementById('cert-locked-state').classList.remove('hidden');
+                document.getElementById('cert-unlocked-state').classList.add('hidden');
+            }
+        }
+
+        // --------------------------------------------------------
+        // --------------------------------------------------------
+        // Confetti Celebration Generator
+        let confettiInterval = null;
+        function triggerConfetti() {
+            AudioFX.playSuccess();
+            showNotification("Congratulations! You have completed the K7 Standard Study Guide!", "success");
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particles = [];
+            const colors = ['#6366f1', '#4f46e5', '#3b82f6', '#10b981', '#f59e0b', '#ec4899'];
+
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * canvas.height,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, idx) => {
+                    p.tiltAngle += p.tiltAngleIncremental;
+                    p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                    p.x += Math.sin(p.tiltAngle);
+                    p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                    ctx.stroke();
+                });
+
+                if (particles.every(p => p.y > canvas.height)) {
+                    clearInterval(confettiInterval);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            confettiInterval = setInterval(draw, 20);
+        }
+
+        // --------------------------------------------------------
+        // --------------------------------------------------------
+        // Initialize everything on windows load
+        window.onload = function() {
+            renderMcqQuestion();
+            initGlossaryGame();
+            updateStudyGuideOverallProgress();
+            initScrollSpy();
+        };
+
+        // ScrollSpy controller for dynamic breadcrumb highlights
+        function initScrollSpy() {
+            const sections = [
+                { id: "section-themes", bcId: "bc-themes" },
+                { id: "section-carousel", bcId: "bc-carousel" },
+                { id: "section-short-answer", bcId: "bc-short-answer" },
+                { id: "section-mcq", bcId: "bc-mcq" },
+                { id: "section-glossary", bcId: "bc-glossary" },
+                { id: "certificate-section", bcId: "bc-certificate" }
+            ];
+
+            window.addEventListener('scroll', () => {
+                let currentActive = "";
+                const scrollPos = window.scrollY + 140; // offset matches sticky header
+
+                sections.forEach(sec => {
+                    const el = document.getElementById(sec.id);
+                    if (el) {
+                        const top = el.offsetTop;
+                        const height = el.offsetHeight;
+                        if (scrollPos >= top && scrollPos < top + height) {
+                            currentActive = sec.bcId;
+                        }
+                    }
+                });
+
+                sections.forEach(sec => {
+                    const bcLink = document.getElementById(sec.bcId);
+                    if (bcLink) {
+                        if (sec.bcId === currentActive) {
+                            bcLink.classList.add('text-indigo-600', 'bg-indigo-50', 'font-bold');
+                            bcLink.classList.remove('text-slate-600', 'font-medium', 'hover:bg-slate-100');
+                        } else {
+                            bcLink.classList.remove('text-indigo-600', 'bg-indigo-50', 'font-bold');
+                            bcLink.classList.add('text-slate-600', 'font-medium', 'hover:bg-slate-100');
+                        }
+                    }
+                });
+            });
+        }
+
+        // Handle viewport adjustments gracefully
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
+</body>
+</html>
